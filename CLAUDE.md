@@ -41,7 +41,11 @@ The developer works on Windows. In PowerShell, `npm.cmd` may be needed instead o
 - `supabase/migrations/` — ordered SQL. Read `supabase/MIGRATIONS.md` before touching it.
 - `docs/` — architecture, life-management (health/workouts/notifications), agent boundary.
 - `docs/nutrition-roadmap.md` — spec for body, food catalog, recipes, meal plan, groceries, food log,
-  structured workouts and adaptive reminders. Read it before working on any of those.
+  structured workouts, adaptive reminders and the weekly review. Every slice is built; where a
+  slice's build differs from the spec, its "Built decisions" notes say how. Read it before changing any of them.
+- Nutrition code: maths in `src/lib/nutrition/` (pure, unit-tested), screens `/body`, `/food`
+  (log, plan, groceries, recipes), `/review`, Today sections in `src/components/today/sections.tsx`,
+  adaptive reminders in `src/lib/adaptiveReminders.ts` + `src/lib/server/reminderActivity.ts`.
 - `supabase/seed/` — food catalog and starter recipes (JSON) used by the nutrition seed migration.
 
 ## Non-negotiable rules
@@ -71,3 +75,19 @@ The developer works on Windows. In PowerShell, `npm.cmd` may be needed instead o
 - Use `/ship` to run the full verify → review → commit → PR sequence.
 - Never commit `.env*` files or secrets. Vercel auto-deploy from git is intentionally off
   (`vercel.json`); production deploys are manual.
+- For stacked PRs, change the next PR's base to `main` before merging it if GitHub hasn't.
+- Parallel Claude sessions use worktrees in `.claude/worktrees/` (ignored by ESLint). On Windows,
+  deleting a leftover one can hit long-path errors; `robocopy <empty dir> <dir> /MIR` clears it.
+- In the browser preview the service worker can serve a stale dev bundle (raw `i18n.key` text):
+  unregister it and clear caches in that tab before judging a change.
+
+## Current state (December 2026)
+
+- The nutrition roadmap (S0–S7c) is complete and merged. Not built: average steps in the weekly
+  review (routines have no step count) and the optional CSV import on `/body`.
+- Next planned work: a full UI redesign, deliberately left until every feature existed.
+- Production has every migration in `supabase/migrations/`. Four were run by hand in the SQL editor
+  and are missing from Supabase's migration history (listed in `MIGRATIONS.md`), so never run a
+  blanket `supabase db push`.
+- Shared seed data (food catalog, starter recipes) must stay neutral: no personal names or medical
+  notes. `tests/nutrition-food.test.mjs` enforces this.
