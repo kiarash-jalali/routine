@@ -38,6 +38,7 @@ The bootstrap is **not** a migration to apply retroactively to the existing prod
 | 20261125104757 | food_log_plan_link | 20261125104757_food_log_plan_link.sql |
 | 20261125121754 | adaptive_reminders | 20261125121754_adaptive_reminders.sql |
 | 20261125121801 | weekly_review | 20261125121801_weekly_review.sql |
+| 20261206093811 | neutral_starter_recipe_tips | 20261206093811_neutral_starter_recipe_tips.sql |
 
 The older points, profiles, and notification-reminder SQL files are also historical repository sources but are not represented as standalone entries in the current production migration history.
 

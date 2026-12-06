@@ -108,7 +108,10 @@ test("committed seed migrations match the generator output", async () => {
   const parts = buildSeedParts(catalog, json("supabase/seed/starter-recipes.json"));
   // Parts corrected after they were applied, by a later targeted migration.
   const fixedLater = {
-    seed_food_catalog_recipes: "remove_personal_name_from_starter_recipes",
+    seed_food_catalog_recipes: [
+      "remove_personal_name_from_starter_recipes",
+      "neutral_starter_recipe_tips",
+    ],
   };
   let previous = "";
   for (const part of parts) {
@@ -121,9 +124,12 @@ test("committed seed migrations match the generator output", async () => {
       new URL(`../supabase/migrations/${latest}`, import.meta.url),
       "utf8",
     ).replace(/\r\n/g, "\n"); // Windows checkouts (core.autocrlf) use CRLF
-    const fix = fixedLater[part.name];
-    if (fix) {
-      assert.ok(files.some((name) => name > latest && name.endsWith(`_${fix}.sql`)), `missing ${fix}`);
+    const fixes = fixedLater[part.name];
+    if (fixes) {
+      // A fresh database replays the seed, then every fix, so none may go missing.
+      for (const fix of fixes) {
+        assert.ok(files.some((name) => name > latest && name.endsWith(`_${fix}.sql`)), `missing ${fix}`);
+      }
       continue;
     }
     assert.equal(committed, part.sql, `${latest} is out of date`);
@@ -135,5 +141,7 @@ test("shared seed data contains no personal names", () => {
   for (const path of ["supabase/seed/food-catalog.json", "supabase/seed/starter-recipes.json"]) {
     const text = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     assert.doesNotMatch(text, /کیارش|kiarash/i, path);
+    // Shared tips give cooking advice only, never personal medical notes.
+    assert.doesNotMatch(text, /doctor|uric acid|پزشک|اسید اوریک|دانشگاه/i, path);
   }
 });

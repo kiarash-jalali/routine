@@ -457,8 +457,8 @@
     "Simmer on low heat for 40 minutes until thick.",
     "Finish with a little salt and golpar. Serve with lemon juice."
    ],
-   "tip_fa": "حبوبات: فقط اگر پزشک اجازه داد. یک سهم = یک کاسه (یک چهارم قابلمه).",
-   "tip_en": "Legumes: only if your doctor allows them. One portion = one bowl (a quarter of the pot).",
+   "tip_fa": "یک سهم = یک کاسه (یک چهارم قابلمه).",
+   "tip_en": "One portion = one bowl (a quarter of the pot).",
    "suggested_side": {
     "food_slug": "ing-sangak",
     "grams": 50,
@@ -1396,8 +1396,8 @@
     "Sauté the raisins with the onion for 30 seconds.",
     "Steam the rice and lentils and top with the fried onion and raisins."
    ],
-   "tip_fa": "بدون گوشت است؛ برای روزهایی که پروتئین بیشتری خورده‌اید مناسب است. حبوبات فقط با اجازه پزشک.",
-   "tip_en": "Meat-free; good for days when you have already had more protein. Legumes only with your doctor's approval.",
+   "tip_fa": "بدون گوشت است؛ برای روزهایی که پروتئین بیشتری خورده‌اید مناسب است.",
+   "tip_en": "Meat-free; good for days when you have already had more protein.",
    "suggested_side": {
     "food_slug": "ing-yogurt-low",
     "grams": 150,
@@ -2603,7 +2603,7 @@
     "Arrange on a lined oven tray and brush with oil.",
     "Bake at 200 °C for 25 minutes, turning halfway."
    ],
-   "tip_fa": "یک سهم = ۳ کتلت. سرد هم برای ناهار دانشگاه خوب است.",
+   "tip_fa": "یک سهم = ۳ کتلت. سرد هم برای ناهار بیرون از خانه خوب است.",
    "tip_en": "One portion = 3 patties. Good cold for a packed lunch too.",
    "suggested_side": {
     "food_slug": "ing-lavash",
@@ -3135,8 +3135,8 @@
     "Make the fried onion and mint oil with as little oil as possible.",
     "Serve each bowl with one spoon of kashk."
    ],
-   "tip_fa": "حبوبات فقط با اجازه پزشک. کشک شور است؛ به آش نمک نزنید.",
-   "tip_en": "Legumes only with your doctor's approval. Kashk is salty; don't add salt to the ash.",
+   "tip_fa": "کشک شور است؛ به آش نمک نزنید.",
+   "tip_en": "Kashk is salty; don't add salt to the ash.",
    "suggested_side": null,
    "per_portion_incl_side": {
     "kcal": 356,
@@ -3480,8 +3480,8 @@
     "Mix with the yogurt, mint and dried rose petals.",
     "Top with the walnuts and raisins."
    ],
-   "tip_fa": "لبنیات کم‌چرب برای اسید اوریک مفید است.",
-   "tip_en": "Low-fat dairy is a good choice for people watching uric acid.",
+   "tip_fa": "با ماست کم‌چرب، این پیش‌غذا سبک می‌ماند.",
+   "tip_en": "Made with low-fat yogurt, this stays a light side.",
    "suggested_side": null,
    "per_portion_incl_side": {
     "kcal": 125,
