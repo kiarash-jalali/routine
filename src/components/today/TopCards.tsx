@@ -16,16 +16,13 @@ export function FirstSuccessCard({
   const { t } = useLanguage();
   return (
     <Collapse show={!!routineTitle}>
-      <Card tone="accent" className="mb-7">
+      <Card tone="accent" className="area-gold mb-6">
         <div className="flex items-start gap-4">
-          <span className="icon-tile shrink-0 bg-surface">
-            <Icon name="spark" size={20} />
+          <span className="icon-tile shrink-0">
+            <Icon name="trophy" size={22} weight="fill" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-              {t("dashboard.firstSuccessEyebrow")}
-            </p>
-            <h2 className="display-title mt-1 text-2xl">
+            <h2 className="display-title text-2xl">
               {t("dashboard.firstSuccessTitle", {
                 name: routineTitle ?? "",
               })}
@@ -60,11 +57,17 @@ export function DayOneCard() {
   if (!dayOne) return null;
 
   return (
-    <Card tone="accent" className="mb-7">
+    <Card tone="accent" className="area-routine mb-6">
       <SectionHeading title={t("dashboard.dayOneTitle")} description={t("dashboard.dayOneBody")} />
-      <div className="mt-5 flex flex-wrap gap-3">
-        <Link href="/routines" className="btn btn-primary">{t("routine.addSmall")}</Link>
-        <button className="btn btn-secondary" onClick={() => setShowTaskForm(true)}>{t("product.addTask")}</button>
+      <div className="mt-5 grid gap-2 sm:grid-cols-2">
+        <Link href="/routines" className="btn btn-primary">
+          <Icon name="routines" size={18} weight="bold" />
+          {t("routine.addSmall")}
+        </Link>
+        <button className="btn btn-secondary" onClick={() => setShowTaskForm(true)}>
+          <Icon name="tasks" size={18} weight="bold" />
+          {t("product.addTask")}
+        </button>
       </div>
     </Card>
   );

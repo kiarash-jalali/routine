@@ -7,6 +7,8 @@ import { useLanguage } from "@/components/preferences/LanguageProvider";
 import { getDeviceTimeZone, localClock } from "@/lib/schedule";
 import type { SessionInput, WorkoutInput, WorkoutPlan } from "@/types/workout";
 
+const activityKinds = ["strength", "run", "walk", "cycle", "yoga", "swim", "hiit"] as const;
+
 export function WorkoutForm({
   initial,
   busy,
@@ -20,7 +22,7 @@ export function WorkoutForm({
   onLog?: ((values: SessionInput) => Promise<void>) | undefined;
   onCancel?: (() => void) | undefined;
 }) {
-  const { t } = useLanguage();
+  const { t, number } = useLanguage();
   const timezone = getDeviceTimeZone();
   const [values, setValues] = useState<WorkoutInput>(
     () =>
@@ -153,6 +155,25 @@ export function WorkoutForm({
             </span>
           )}
         </label>
+        <div className="-mt-2 flex flex-wrap gap-2" role="group" aria-label={t("workout.activity")}>
+          {activityKinds.map((kind) => {
+            const label = t(`workout.kinds.${kind}`);
+            return (
+              <button
+                key={kind}
+                type="button"
+                className="chip-toggle"
+                aria-pressed={values.activity_type === label}
+                onClick={() => {
+                  change("activity_type", label);
+                  setTouched((current) => ({ ...current, activity: true }));
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
 
         <label className="grid gap-2 text-sm">
           {t("workout.duration")}
@@ -182,6 +203,19 @@ export function WorkoutForm({
             </span>
           )}
         </label>
+        <div className="-mt-2 flex flex-wrap gap-2" role="group" aria-label={t("workout.duration")}>
+          {[15, 30, 45, 60, 90].map((minutes) => (
+            <button
+              key={minutes}
+              type="button"
+              className="chip-toggle"
+              aria-pressed={values.duration_minutes === minutes}
+              onClick={() => change("duration_minutes", minutes)}
+            >
+              {t("workout.minutes", { count: number(minutes) })}
+            </button>
+          ))}
+        </div>
 
         {onLog && (
           <label className="grid gap-2 text-sm">
@@ -252,6 +286,7 @@ export function WorkoutForm({
 
         <label className="grid gap-2 text-sm">
           {t("workout.exercises")}
+          <span className="-mt-1 text-xs text-muted">{t("workout.exercisesHint")}</span>
           <Textarea
             rows={4}
             maxLength={4000}

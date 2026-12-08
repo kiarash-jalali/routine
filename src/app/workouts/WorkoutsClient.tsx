@@ -3,21 +3,21 @@ import { useMemo, useState } from "react";
 import { AnimatedList, AnimatedListItem } from "@/components/Motion";
 import {
   Button,
-  Card,
   EmptyState,
   ErrorNotice,
-  Input,
   PageHeader,
   PageShell,
   Pill,
-  SectionHeading,
   SegmentedControl,
 } from "@/components/ui";
 import { Sheet } from "@/components/Sheet";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
 import { WorkoutForm } from "@/components/workouts/WorkoutForm";
 import { ExerciseEditor } from "@/components/workouts/ExerciseEditor";
-import { SetLogger } from "@/components/workouts/SetLogger";
+import { SessionPlayer } from "@/components/workouts/SessionPlayer";
+import { Icon } from "@/components/Icon";
+import { feedback } from "@/lib/feedback";
+import { activityIcon, summariseWeek } from "@/lib/workouts/activity";
 import { useOwnedData } from "@/components/life/useOwnedData";
 import {
   completeWorkout,
@@ -27,7 +27,7 @@ import {
   setWorkoutActive,
 } from "@/lib/db/workouts";
 import { savePlanExercises } from "@/lib/db/workoutExercises";
-import { localClock } from "@/lib/schedule";
+import { getDeviceTimeZone, localClock } from "@/lib/schedule";
 import type { WorkoutPlan, WorkoutSession } from "@/types/workout";
 type WorkoutData = Awaited<ReturnType<typeof loadWorkouts>>;
 
@@ -35,10 +35,12 @@ export function WorkoutsClient({
   userId,
   initialData,
   initialLoadError,
+  weekStartsOn,
 }: {
   userId: string;
   initialData: WorkoutData;
   initialLoadError: boolean;
+  weekStartsOn: number;
 }) {
   const { t, date, time, number, weekday } = useLanguage();
   const { data, error, busy, now, act, limit, more } = useOwnedData(
@@ -50,10 +52,7 @@ export function WorkoutsClient({
   const [editor, setEditor] = useState<WorkoutPlan | "new" | "log" | null>(
     null,
   );
-  const [tab, setTab] = useState<"today" | "history">("today");
-  const [completion, setCompletion] = useState<WorkoutSession | null>(null);
   const [exerciseEditor, setExerciseEditor] = useState<WorkoutPlan | null>(null);
-  const [setLogger, setSetLogger] = useState<WorkoutSession | null>(null);
   const allExercises = data?.exercises;
   // Active exercises, for the editor.
   const exercisesFor = (planId: string | null) =>
@@ -72,229 +71,302 @@ export function WorkoutsClient({
             (!exercise.archived_at || Date.parse(exercise.archived_at) > Date.parse(session.scheduled_at)),
         )
       : [];
-  const loggerExercises = useMemo(
-    () =>
-      setLogger?.workout_id
-        ? (allExercises ?? []).filter(
-            (exercise) =>
-              exercise.plan_id === setLogger.workout_id &&
-              (!exercise.archived_at || Date.parse(exercise.archived_at) > Date.parse(setLogger.scheduled_at)),
-          )
-        : [],
-    [allExercises, setLogger],
-  );
-  const [duration, setDuration] = useState(30);
-  const completionDurationInvalid =
-    !Number.isFinite(duration) || duration < 1 || duration > 1440;
-  const rows =
-    data?.sessions.filter((s) =>
-      tab === "today"
-        ? s.scheduled_day === localClock(now, s.timezone).day
-        : s.completed_at || s.scheduled_day < localClock(now, s.timezone).day,
+  const [playing, setPlaying] = useState<WorkoutSession | null>(null);
+  const [lower, setLower] = useState<"plans" | "history">("plans");
+  const todayKey = data?.sessions[0] ? localClock(now, data.sessions[0].timezone).day : localClock(now, getDeviceTimeZone()).day;
+  const todaySessions =
+    data?.sessions.filter((s) => s.scheduled_day === localClock(now, s.timezone).day) ?? [];
+  const historyRows =
+    data?.sessions.filter(
+      (s) => s.completed_at || s.scheduled_day < localClock(now, s.timezone).day,
     ) ?? [];
+  const week = summariseWeek(data?.sessions ?? [], todayKey, weekStartsOn);
+  const playerExercises = useMemo(() => sessionExercises(playing), [playing, allExercises]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function finish(session: WorkoutSession, minutes: number) {
+    const ok = await act(async () => {
+      await completeWorkout(userId, session.id, true, minutes);
+      setPlaying(null);
+    });
+    if (ok) feedback("celebrate");
+    return ok;
+  }
+
   return (
-    <PageShell>
+    <PageShell className="area-train">
       <PageHeader
         title={t("workout.title")}
-        description={t("workout.body")}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button disabled={!data} onClick={() => setEditor("log")}>
+              <Icon name="plus" size={17} weight="bold" />
               {t("workout.log")}
-            </Button>
-            <Button
-              disabled={!data}
-              variant="primary"
-              onClick={() => setEditor("new")}
-            >
-              {t("workout.add")}
             </Button>
           </div>
         }
       />
       {error && <ErrorNotice>{t("common.error")}</ErrorNotice>}
-      <>
-          <div className="mb-5 max-w-sm">
-            <SegmentedControl
-              value={tab}
-              onChange={setTab}
-              label={t("workout.title")}
-              options={[
-                { value: "today", label: t("common.today") },
-                { value: "history", label: t("common.history") },
-              ]}
-            />
+
+      <section className="hero-card area-train mb-6" aria-label={t("workout.week.title")}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-bold text-muted">{t("workout.week.title")}</p>
+            <p className="stat-value mt-1 text-[44px] leading-none">
+              {number(week.sessions)}
+              <span className="ms-2 text-lg font-bold text-muted">
+                {week.sessions === 1 ? t("workout.week.session") : t("workout.week.sessions")}
+              </span>
+            </p>
           </div>
-          <AnimatedList className="space-y-3">
-            {rows.map((session) => (
+          <div className="text-end">
+            <p className="stat-value text-2xl leading-none">{number(week.minutes)}</p>
+            <p className="mt-1 text-xs font-bold text-muted">{t("workout.week.minutes")}</p>
+          </div>
+        </div>
+        <ol className="mt-5 grid grid-cols-7 gap-1.5">
+          {week.days.map((day) => {
+            const isToday = day.day === todayKey;
+            return (
+              <li
+                key={day.day}
+                className="flex flex-col items-center gap-1.5"
+                aria-label={`${date(day.day, { weekday: "long" })}${day.done ? `, ${t("workout.completed")}` : day.planned ? `, ${t(day.day < todayKey ? "workout.missed" : "workout.upcoming")}` : ""}`}
+              >
+                <span
+                  className={`grid h-10 w-10 place-items-center rounded-full ${
+                    day.done
+                      ? "bg-[var(--area)] text-white"
+                      : day.planned
+                        ? "border-2 border-dashed border-[color-mix(in_srgb,var(--area)_55%,transparent)] text-[var(--area)]"
+                        : "bg-surface-soft text-muted"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {day.done ? <Icon name="flame" size={20} weight="fill" /> : null}
+                </span>
+                <span className={`text-xs font-bold ${isToday ? "text-foreground" : "text-muted"}`} aria-hidden="true">
+                  {date(day.day, { weekday: "narrow" })}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <h2 className="section-title mb-3">{t("common.today")}</h2>
+      {todaySessions.length === 0 ? (
+        <div className="card area-train mb-8 flex flex-wrap items-center gap-4">
+          <span className="icon-tile h-12 w-12 rounded-2xl" aria-hidden="true">
+            <Icon name="yoga" size={26} weight="duotone" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-extrabold">{t("workout.restDay")}</p>
+            <p className="text-sm text-muted">{t("workout.restDayBody")}</p>
+          </div>
+        </div>
+      ) : (
+        <AnimatedList className="mb-8 grid gap-3 md:grid-cols-2">
+          {todaySessions.map((session) => {
+            const done = Boolean(session.completed_at);
+            const missed = !done && new Date(session.scheduled_at) <= now;
+            const count = sessionExercises(session).length;
+            return (
               <AnimatedListItem key={session.id}>
-                <Card>
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <h3 className="font-semibold">
+                <div className={`card area-train h-full ${done ? "card-accent" : ""}`}>
+                  <div className="flex items-start gap-3">
+                    <span className="icon-tile h-12 w-12 rounded-2xl" aria-hidden="true">
+                      <Icon name={activityIcon(session.activity_type)} size={26} weight="fill" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-extrabold leading-tight">
                         <bdi>{session.name}</bdi>
                       </h3>
-                      <p className="mt-1 text-sm text-muted">
-                        <bdi>{session.activity_type}</bdi> ·{" "}
-                        {t("workout.minutes", {
-                          count: number(session.duration_minutes),
-                        })}
+                      <p className="mt-1 text-sm font-semibold text-muted">
+                        {time(session.scheduled_time)} · {t("workout.minutes", { count: number(session.duration_minutes) })}
+                        {count > 0 && <> · {t("workout.exerciseCount", { count: number(count) })}</>}
                       </p>
-                      <p className="text-sm text-muted">
-                        {date(session.scheduled_day)} ·{" "}
-                        {time(session.scheduled_time)} ·{" "}
-                        <bdi>{session.timezone}</bdi>
-                      </p>
-                      <div className="mt-2">
-                        <Pill>
-                          {t(
-                            session.completed_at
-                              ? "workout.completed"
-                              : new Date(session.scheduled_at) <= now
-                                ? "workout.missed"
-                                : "workout.upcoming",
-                          )}
-                        </Pill>
-                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                    {sessionExercises(session).length > 0 && (
+                    <Pill>
+                      {t(done ? "workout.completed" : missed ? "workout.missed" : "workout.upcoming")}
+                    </Pill>
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    {done ? (
+                      <>
+                        <p className="flex flex-1 items-center gap-2 text-sm font-bold text-[var(--area-ink)]">
+                          <Icon name="trophy" size={18} weight="fill" />
+                          {t("workout.doneToday")}
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={busy}
+                          aria-label={`${t("workout.undo")}: ${session.name}`}
+                          onClick={() =>
+                            void act(() => completeWorkout(userId, session.id, false, session.duration_minutes))
+                          }
+                        >
+                          <Icon name="undo" size={16} />
+                          {t("workout.undo")}
+                        </Button>
+                      </>
+                    ) : (
                       <Button
+                        className="flex-1"
+                        size="lg"
+                        variant="area"
                         disabled={busy}
-                        aria-label={`${t("workout.structured.logSets")}: ${session.name}`}
-                        onClick={() => setSetLogger(session)}
+                        aria-label={`${t("workout.start")}: ${session.name}`}
+                        onClick={() => setPlaying(session)}
                       >
-                        {t("workout.structured.logSets")}
+                        <Icon name="play" size={19} weight="fill" />
+                        {t("workout.start")}
                       </Button>
                     )}
-                    <Button
-                      disabled={busy}
-                      aria-label={`${t(
-                        session.completed_at
-                          ? "workout.undo"
-                          : "workout.complete",
-                      )}: ${session.name}`}
-                      onClick={() => {
-                        if (session.completed_at)
-                          void act(() =>
-                            completeWorkout(
-                              userId,
-                              session.id,
-                              false,
-                              session.duration_minutes,
-                            ),
-                          );
-                        else {
-                          setCompletion(session);
-                          setDuration(session.duration_minutes);
-                        }
-                      }}
-                    >
-                      {t(
-                        session.completed_at
-                          ? "workout.undo"
-                          : "workout.complete",
-                      )}
-                    </Button>
-                    </div>
                   </div>
-                  {session.exercises && (
-                    <p className="mt-4 whitespace-pre-wrap text-sm text-muted">
-                      <bdi>{session.exercises}</bdi>
-                    </p>
-                  )}
-                </Card>
+                </div>
               </AnimatedListItem>
-            ))}
-          </AnimatedList>
-          {!rows.length && (
-            <EmptyState>
-              {t(
-                tab === "today" ? "workout.todayEmpty" : "workout.historyEmpty",
-              )}
+            );
+          })}
+        </AnimatedList>
+      )}
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl
+          value={lower}
+          onChange={setLower}
+          label={t("workout.title")}
+          options={[
+            { value: "plans", label: t("workout.plans") },
+            { value: "history", label: t("common.history") },
+          ]}
+        />
+        {lower === "plans" && (
+          <Button variant="primary" disabled={!data} onClick={() => setEditor("new")}>
+            <Icon name="plus" size={17} weight="bold" />
+            {t("workout.add")}
+          </Button>
+        )}
+      </div>
+
+      {lower === "plans" ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {data.plans.map((plan) => (
+            <div key={plan.id} className={`card area-train ${plan.is_active ? "" : "opacity-70"}`}>
+              <div className="flex items-start gap-3">
+                <span className="icon-tile h-11 w-11 rounded-2xl" aria-hidden="true">
+                  <Icon name={activityIcon(plan.activity_type)} size={23} weight="fill" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-lg font-extrabold leading-tight">
+                    <bdi>{plan.name}</bdi>
+                  </h3>
+                  <p className="mt-1 text-sm font-semibold text-muted">
+                    <bdi>{plan.activity_type}</bdi> · {time(plan.preferred_time)} ·{" "}
+                    {t("workout.minutes", { count: number(plan.duration_minutes) })}
+                  </p>
+                </div>
+                {!plan.is_active && <Pill muted>{t("common.paused")}</Pill>}
+              </div>
+              <div className="mt-3 flex gap-1" aria-label={plan.days_of_week.map((day) => weekday(day)).join(", ")}>
+                {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                  <span
+                    key={day}
+                    aria-hidden="true"
+                    className={`grid h-8 flex-1 place-items-center rounded-lg text-xs font-extrabold ${
+                      plan.days_of_week.includes(day)
+                        ? "bg-[var(--area-soft)] text-[var(--area-ink)]"
+                        : "text-muted opacity-50"
+                    }`}
+                  >
+                    {weekday(day, "narrow")}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1 border-t border-border pt-3">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  aria-label={`${t("common.edit")}: ${plan.name}`}
+                  onClick={() => setEditor(plan)}
+                >
+                  <Icon name="edit" size={16} />
+                  {t("common.edit")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy || data?.exercisesFailed}
+                  aria-label={`${t("workout.structured.exercises")}: ${plan.name}`}
+                  onClick={() => setExerciseEditor(plan)}
+                >
+                  <Icon name="sport" size={16} />
+                  {t("workout.structured.exercises")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  aria-label={`${t(plan.is_active ? "common.pause" : "common.resume")}: ${plan.name}`}
+                  onClick={() => void act(() => setWorkoutActive(userId, plan.id, !plan.is_active))}
+                >
+                  <Icon name={plan.is_active ? "pause" : "play"} size={16} />
+                  {t(plan.is_active ? "common.pause" : "common.resume")}
+                </Button>
+              </div>
+            </div>
+          ))}
+          {!data.plans.length && (
+            <EmptyState
+              className="md:col-span-2"
+              icon="sport"
+              title={t("workout.emptyTitle")}
+              action={
+                <Button variant="primary" onClick={() => setEditor("new")}>
+                  <Icon name="plus" size={17} weight="bold" />
+                  {t("workout.add")}
+                </Button>
+              }
+            >
+              {t("workout.empty")}
             </EmptyState>
           )}
-          {tab === "history" && data.sessions.length >= limit && (
+        </div>
+      ) : (
+        <>
+          {historyRows.length > 0 ? (
+            <ul className="group-list">
+              {historyRows.map((session) => (
+                <li key={session.id} className="area-train flex items-center gap-3 px-4 py-3">
+                  <span className={`icon-tile h-10 w-10 rounded-xl ${session.completed_at ? "" : "opacity-50"}`} aria-hidden="true">
+                    <Icon name={session.completed_at ? activityIcon(session.activity_type) : "close"} size={20} weight="fill" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold">
+                      <bdi>{session.name}</bdi>
+                    </p>
+                    <p className="text-sm text-muted">
+                      {date(session.scheduled_day, { weekday: "short", month: "short", day: "numeric" })} ·{" "}
+                      {t("workout.minutes", { count: number(session.duration_minutes) })}
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold text-muted">
+                    {t(session.completed_at ? "workout.completed" : "workout.missed")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState icon="calendar">{t("workout.historyEmpty")}</EmptyState>
+          )}
+          {data.sessions.length >= limit && (
             <Button className="mt-4" onClick={more}>
               {t("schedule.more")}
             </Button>
           )}
-          <div className="mt-9">
-            <SectionHeading title={t("workout.plans")} />
-            <div className="mt-4 space-y-3">
-              {data.plans.map((plan) => (
-                <Card key={plan.id} tone="soft">
-                  <div className="flex flex-wrap justify-between gap-4">
-                    <div>
-                      <h3 className="font-semibold">
-                        <bdi>{plan.name}</bdi>
-                      </h3>
-                      <p className="mt-2 text-sm text-muted">
-                        {plan.days_of_week
-                          .map((day) => weekday(day))
-                          .join(" · ")}{" "}
-                        · {time(plan.preferred_time)}
-                      </p>
-                      <p className="text-sm text-muted">
-                        <bdi>{plan.activity_type}</bdi> ·{" "}
-                        {t("workout.minutes", {
-                          count: number(plan.duration_minutes),
-                        })}
-                      </p>
-                      <div className="mt-2">
-                        <Pill>
-                          {t(
-                            plan.is_active ? "common.active" : "common.paused",
-                          )}
-                        </Pill>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <Button
-                        disabled={busy}
-                        aria-label={`${t("common.edit")}: ${plan.name}`}
-                        onClick={() => setEditor(plan)}
-                      >
-                        {t("common.edit")}
-                      </Button>
-                      <Button
-                        disabled={busy || data?.exercisesFailed}
-                        aria-label={`${t("workout.structured.exercises")}: ${plan.name}`}
-                        onClick={() => setExerciseEditor(plan)}
-                      >
-                        {t("workout.structured.exercises")}
-                      </Button>
-                      <Button
-                        disabled={busy}
-                        aria-label={`${t(
-                          plan.is_active ? "common.pause" : "common.resume",
-                        )}: ${plan.name}`}
-                        onClick={() =>
-                          void act(() =>
-                            setWorkoutActive(userId, plan.id, !plan.is_active),
-                          )
-                        }
-                      >
-                        {t(plan.is_active ? "common.pause" : "common.resume")}
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-              {!data.plans.length && (
-                <EmptyState
-                  action={
-                    <Button variant="primary" onClick={() => setEditor("new")}>
-                      {t("workout.add")}
-                    </Button>
-                  }
-                >
-                  {t("workout.empty")}
-                </EmptyState>
-              )}
-            </div>
-          </div>
         </>
+      )}
       <Sheet
         open={editor !== null}
         busy={busy}
@@ -307,7 +379,7 @@ export function WorkoutsClient({
               ? "workout.add"
               : "workout.edit",
         )}
-        description={t("schedule.updated")}
+        {...(typeof editor === "object" && editor !== null ? { description: t("schedule.updated") } : {})}
       >
         {error && <ErrorNotice>{t("common.error")}</ErrorNotice>}
         {editor && (
@@ -340,60 +412,6 @@ export function WorkoutsClient({
         )}
       </Sheet>
       <Sheet
-        open={!!completion}
-        busy={busy}
-        onClose={() => setCompletion(null)}
-        title={t("workout.actual")}
-      >
-        <form
-          className="mt-5 space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (completion && !completionDurationInvalid)
-              void act(async () => {
-                await completeWorkout(userId, completion.id, true, duration);
-                setCompletion(null);
-              });
-          }}
-        >
-          {error && <ErrorNotice>{t("common.error")}</ErrorNotice>}
-          <label className="grid gap-2 text-sm">
-            {t("workout.duration")}
-            <Input
-              type="number"
-              min={1}
-              max={1440}
-              step={1}
-              required
-              value={duration || ""}
-              invalid={completionDurationInvalid}
-              describedBy={
-                completionDurationInvalid
-                  ? "workout-completion-duration-error"
-                  : undefined
-              }
-              onChange={(e) => setDuration(Number(e.target.value))}
-            />
-            {completionDurationInvalid && (
-              <span
-                id="workout-completion-duration-error"
-                className="field-error"
-              >
-                {t("workout.durationRange")}
-              </span>
-            )}
-          </label>
-          <Button
-            type="submit"
-            disabled={busy || completionDurationInvalid}
-            busy={busy}
-            variant="primary"
-          >
-            {t("workout.complete")}
-          </Button>
-        </form>
-      </Sheet>
-      <Sheet
         open={!!exerciseEditor}
         busy={busy}
         keyboardAssist
@@ -419,17 +437,20 @@ export function WorkoutsClient({
         )}
       </Sheet>
       <Sheet
-        open={!!setLogger}
-        onClose={() => setSetLogger(null)}
-        title={t("workout.structured.logTitle")}
-        description={t("workout.structured.logBody")}
+        open={!!playing}
+        busy={busy}
+        onClose={() => setPlaying(null)}
+        title={playing?.name ?? t("workout.start")}
       >
-        {setLogger && (
-          <SetLogger
-            key={setLogger.id}
+        {error && <ErrorNotice>{t("common.error")}</ErrorNotice>}
+        {playing && (
+          <SessionPlayer
+            key={playing.id}
             userId={userId}
-            session={setLogger}
-            exercises={loggerExercises}
+            session={playing}
+            exercises={playerExercises}
+            busy={busy}
+            onFinish={(minutes) => finish(playing, minutes)}
           />
         )}
       </Sheet>

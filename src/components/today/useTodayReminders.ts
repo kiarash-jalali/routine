@@ -19,7 +19,7 @@ export function useTodayReminders() {
         ).padStart(2, "0")}`;
         return {
           key: `task-${task.id}`,
-          icon: "today" as const,
+          icon: "tasks" as const,
           label: task.title,
           category: t("reminder.tasks"),
           timeKey,

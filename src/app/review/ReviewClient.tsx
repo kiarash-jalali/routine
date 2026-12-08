@@ -1,4 +1,5 @@
 "use client";
+import { ProgressTabs } from "@/components/life/LifeLinks";
 import { useEffect, useState } from "react";
 import { Link } from "next-view-transitions";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
@@ -82,13 +83,16 @@ export function ReviewClient({
     }).format(value);
 
   const header = (
-    <PageHeader
-      {...(data && {
-        eyebrow: t("review.range", { start: date(data.week.start), end: date(data.week.end) }),
-      })}
-      title={t("review.title")}
-      description={t("review.description")}
-    />
+    <>
+      <ProgressTabs />
+      <PageHeader
+        {...(data && {
+          eyebrow: t("review.range", { start: date(data.week.start), end: date(data.week.end) }),
+        })}
+        title={t("review.title")}
+        description={t("review.description")}
+      />
+    </>
   );
   const notice = failed && (
     <div className="mb-5">
@@ -97,7 +101,7 @@ export function ReviewClient({
   );
   if (!data) {
     return (
-      <PageShell>
+      <PageShell className="area-body">
         {header}
         {notice}
       </PageShell>
@@ -113,7 +117,7 @@ export function ReviewClient({
   const asks = ["lower", "raise", "steps"].includes(suggestion.kind) && !data.dismissed;
 
   return (
-    <PageShell>
+    <PageShell className="area-body">
       {header}
       {notice}
       <div className="space-y-6">

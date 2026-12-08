@@ -1,13 +1,11 @@
 "use client";
 import type { ComponentType } from "react";
-import { CheckinCard } from "./CheckinCard";
 import { HealthSection } from "./HealthSection";
 import { MealsSection } from "./MealsSection";
 import { QuietRemindersCard } from "./QuietRemindersCard";
 import { RemindersSection } from "./RemindersSection";
 import { RoutinesSection } from "./RoutinesSection";
 import { TasksSection } from "./TasksSection";
-import { WeekSection } from "./WeekSection";
 import { WeeklyReviewCard } from "./WeeklyReviewCard";
 import { WeighInSection } from "./WeighInSection";
 import { WorkoutsSection } from "./WorkoutsSection";
@@ -18,27 +16,19 @@ import { WorkoutsSection } from "./WorkoutsSection";
  */
 export type TodaySection = { id: string; Component: ComponentType };
 
-function HealthSportRow() {
-  return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <HealthSection />
-      <WorkoutsSection />
-    </div>
-  );
-}
-
+// Order follows the day: what repeats, what is one-off, then body, food and
+// training. Sections with nothing due today render nothing.
 export const mainSections: TodaySection[] = [
   { id: "weekly-review", Component: WeeklyReviewCard },
   { id: "routines", Component: RoutinesSection },
+  { id: "tasks", Component: TasksSection },
   { id: "weigh-in", Component: WeighInSection },
   { id: "meals", Component: MealsSection },
-  { id: "health-sport", Component: HealthSportRow },
-  { id: "tasks", Component: TasksSection },
+  { id: "workouts", Component: WorkoutsSection },
+  { id: "health", Component: HealthSection },
 ];
 
 export const sideSections: TodaySection[] = [
   { id: "quiet-reminders", Component: QuietRemindersCard },
   { id: "reminders", Component: RemindersSection },
-  { id: "week", Component: WeekSection },
-  { id: "checkin", Component: CheckinCard },
 ];

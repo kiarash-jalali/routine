@@ -1,4 +1,5 @@
 "use client";
+import { ProgressTabs } from "@/components/life/LifeLinks";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
 
 import { useMemo, useState } from "react";
@@ -160,9 +161,9 @@ export function HistoryClient({
   }
 
   return (
-    <PageShell>
+    <PageShell className="area-body">
+      <ProgressTabs />
       <PageHeader
-        eyebrow={t("product.historyEyebrow")}
         title={t("product.historyTitle")}
         description={t("product.historyBody")}
       />

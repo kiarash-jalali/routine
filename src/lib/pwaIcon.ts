@@ -10,9 +10,7 @@ export function routineIconResponse({
   size,
   maskable = false,
 }: RoutineIconOptions): ImageResponse {
-  const markSize = Math.round(size * (maskable ? 0.7 : 0.76));
-  const strokeWidth = maskable ? 10 : 11;
-  const rootStrokeWidth = maskable ? 5 : 5.5;
+  const markSize = Math.round(size * (maskable ? 0.56 : 0.66));
 
   return new ImageResponse(
     createElement(
@@ -24,7 +22,7 @@ export function routineIconResponse({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#286e5e",
+          background: "#14161b",
         },
       },
       createElement(
@@ -32,29 +30,21 @@ export function routineIconResponse({
         {
           width: markSize,
           height: markSize,
-          viewBox: "0 0 100 100",
+          viewBox: "0 0 24 24",
           fill: "none",
         },
         createElement("path", {
-          d: "M18 48 L40 67 L76 29",
+          d: "M19.5 13A7.5 7.5 0 1 1 12 5.5",
           fill: "none",
-          stroke: "#f5f5ee",
-          strokeWidth,
+          stroke: "#f2f3f6",
+          strokeWidth: 2.4,
           strokeLinecap: "round",
-          strokeLinejoin: "round",
         }),
         createElement("path", {
-          d: "M40 66 C40 75 35 82 29 87 M41 70 C47 77 49 83 48 89 M41 72 C51 77 58 81 63 87",
-          fill: "none",
-          stroke: "#f5f5ee",
-          strokeWidth: rootStrokeWidth,
-          strokeLinecap: "round",
-          strokeLinejoin: "round",
+          d: "M12 5.5c.4-2.6 2.6-4 5.6-3.6.4 3-1 5.2-3.6 5.6-.9.1-1.6-.2-2-.6-.3-.4-.1-1 0-1.4Z",
+          fill: "#a895ff",
         }),
-        createElement("path", {
-          d: "M70 31 C70 24 74 21 79 21 C79 26 76 30 70 31 Z",
-          fill: "#a4ddbe",
-        }),
+        createElement("circle", { cx: 12, cy: 12.5, r: 2, fill: "#f2f3f6" }),
       ),
     ),
     {

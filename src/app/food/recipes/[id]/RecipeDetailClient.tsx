@@ -29,7 +29,7 @@ import {
 export function BackToFood() {
   const { t } = useLanguage();
   return (
-    <Link href="/food" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <Link href="/food?tab=recipes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
       <Icon name="chevron" size={16} className="rotate-180 rtl:rotate-0" />
       {t("food.backToRecipes")}
     </Link>
@@ -100,7 +100,7 @@ export function RecipeDetailClient({
   function remove() {
     void run(async () => {
       await deleteRecipe(userId, recipe.id);
-      router.push("/food");
+      router.push("/food?tab=recipes");
     });
   }
 

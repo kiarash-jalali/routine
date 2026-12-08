@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Ambient } from "@/components/Ambient";
 import { AppNav } from "@/components/AppNav";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
 
@@ -29,6 +30,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   );
   return (
     <div className={isApp ? "app-frame" : "auth-frame"}>
+      <Ambient />
       <a href="#main-content" className="skip-link">
         {t("common.skipContent")}
       </a>

@@ -1,10 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Link } from "next-view-transitions";
-import { Icon } from "@/components/Icon";
 import { NumberField, RANGES, readNumber } from "@/components/body/fields";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
-import { Button, Card, ErrorNotice, SectionHeading } from "@/components/ui";
+import { Button, ErrorNotice } from "@/components/ui";
+import { SectionCard } from "./SectionCard";
 import { useTodayContext } from "./TodayContext";
 
 /**
@@ -24,20 +23,16 @@ export function WeighInSection() {
   const waistValue = readNumber(waist, RANGES.waist);
 
   return (
-    <Card>
-      <SectionHeading
-        title={t("dashboard.weighIn")}
-        description={t(weighIn.askWaist ? "dashboard.weighInWaist" : "dashboard.weighInBody")}
-        action={
-          <Link className="inline-flex min-h-8 items-center gap-1 text-sm text-primary" href="/body">
-            {t("dashboard.weighInOpen")}
-            <Icon name="chevron" size={15} />
-          </Link>
-        }
-      />
+    <SectionCard
+      area="body"
+      icon="body"
+      title={t("dashboard.weighIn")}
+      description={t(weighIn.askWaist ? "dashboard.weighInWaist" : "dashboard.weighInBody")}
+      link={{ href: "/body", label: t("dashboard.weighInOpen") }}
+    >
       <form
         noValidate
-        className="mt-4 flex flex-wrap items-start gap-3"
+        className="flex flex-wrap items-start gap-3"
         onSubmit={async (event) => {
           event.preventDefault();
           setSubmitted(true);
@@ -72,7 +67,7 @@ export function WeighInSection() {
           </div>
         )}
         <div className="flex w-full gap-2">
-          <Button type="submit" variant="primary" busy={weighIn.saving} disabled={weighIn.saving}>
+          <Button type="submit" variant="area" busy={weighIn.saving} disabled={weighIn.saving}>
             {t("common.save")}
           </Button>
           <Button variant="ghost" disabled={weighIn.saving} onClick={weighIn.dismiss}>
@@ -85,6 +80,6 @@ export function WeighInSection() {
           <ErrorNotice>{t("common.error")}</ErrorNotice>
         </div>
       )}
-    </Card>
+    </SectionCard>
   );
 }

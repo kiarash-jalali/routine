@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import { Link } from "next-view-transitions";
 import { Icon } from "@/components/Icon";
 import { LogTotals } from "@/components/food/LogTotals";
 import { QuickAddSheet } from "@/components/food/QuickAddSheet";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
-import { Button, Card, ErrorNotice, SectionHeading } from "@/components/ui";
+import { Button, ErrorNotice } from "@/components/ui";
+import { SectionCard } from "./SectionCard";
 import type { MealSlot } from "@/lib/nutrition/log";
 import { PlannedMeals } from "./PlannedMeals";
 import { useTodayContext } from "./TodayContext";
@@ -22,17 +22,13 @@ export function MealsSection() {
   if (!food.visible) return null;
 
   return (
-    <Card>
-      <SectionHeading
-        title={t("foodLog.todayTitle")}
-        action={
-          <Link className="inline-flex min-h-8 items-center gap-1 text-sm text-primary" href="/food?tab=log">
-            {t("foodLog.openLog")}
-            <Icon name="chevron" size={15} />
-          </Link>
-        }
-      />
-      <div className="mt-4">
+    <SectionCard
+      area="food"
+      icon="food"
+      title={t("foodLog.todayTitle")}
+      link={{ href: "/food", label: t("foodLog.openLog") }}
+    >
+      <div>
         <LogTotals targets={food.targets} totals={food.totals} />
       </div>
       <PlannedMeals
@@ -43,13 +39,13 @@ export function MealsSection() {
       />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button
-          variant="primary"
+          variant="area"
           onClick={() => {
             setSlot(null);
             setAdding(true);
           }}
         >
-          <Icon name="plus" size={18} />
+          <Icon name="plus" size={18} weight="bold" />
           {t("foodLog.add")}
         </Button>
         {food.undo && !adding && (
@@ -80,6 +76,6 @@ export function MealsSection() {
           return ok;
         }}
       />
-    </Card>
+    </SectionCard>
   );
 }

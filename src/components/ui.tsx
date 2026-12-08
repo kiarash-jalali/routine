@@ -9,9 +9,14 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
+import { useEffect, useRef } from "react";
+import { Link } from "next-view-transitions";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Icon, type IconName } from "@/components/Icon";
 import { AnimatedNumber } from "@/components/Motion";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
+import { feedback } from "@/lib/feedback";
 
 function joinClasses(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -88,9 +93,7 @@ export function SectionHeading({
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <h2 className="text-[17px] font-semibold tracking-tight text-foreground">
-          {title}
-        </h2>
+        <h2 className="section-title text-foreground">{title}</h2>
         {description && (
           <p className="mt-1 text-sm leading-6 text-muted">{description}</p>
         )}
@@ -100,7 +103,7 @@ export function SectionHeading({
   );
 }
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "area";
 type ButtonSize = "sm" | "md" | "lg";
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -250,24 +253,31 @@ export function EmptyState({
   children,
   title,
   action,
+  icon,
   className,
   ...props
 }: HTMLAttributes<HTMLDivElement> & {
   title?: string;
   action?: ReactNode;
+  icon?: IconName;
 }) {
   return (
     <div
       className={joinClasses(
-        "rounded-2xl bg-surface-soft px-5 py-7 text-center text-sm leading-6 text-muted",
+        "flex flex-col items-center rounded-[22px] border border-dashed border-border-strong/70 px-6 py-8 text-center text-sm leading-6 text-muted",
         className,
       )}
       {...props}
     >
-      {title && (
-        <p className="mb-1 font-semibold text-foreground">{title}</p>
+      {icon && (
+        <span className="icon-tile mb-3 h-12 w-12 rounded-2xl" aria-hidden="true">
+          <Icon name={icon} size={24} weight="duotone" />
+        </span>
       )}
-      <div>{children}</div>
+      {title && (
+        <p className="mb-1 text-base font-bold text-foreground">{title}</p>
+      )}
+      <div className="max-w-[40ch]">{children}</div>
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
   );
@@ -282,10 +292,10 @@ export function Pill({
   return (
     <span
       className={joinClasses(
-        "inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
         muted
           ? "bg-surface-soft text-muted"
-          : "bg-primary-soft text-primary-strong",
+          : "bg-[color-mix(in_srgb,var(--area,var(--primary))_14%,var(--surface))] text-[color-mix(in_srgb,var(--area,var(--primary))_80%,var(--foreground))]",
       )}
     >
       {children}
@@ -301,7 +311,7 @@ export function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="stat-value text-2xl tracking-tight text-foreground">
+      <p className="stat-value text-3xl text-foreground">
         <AnimatedNumber value={value} />
       </p>
       <p className="mt-1 text-[13px] leading-5 text-muted">{label}</p>
@@ -315,7 +325,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
     max > 0 ? Math.max(0, Math.min(100, Math.round((value / max) * 100))) : 0;
   return (
     <div
-      className="h-1.5 overflow-hidden rounded-full bg-primary-soft"
+      className="h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--area,var(--primary))_14%,transparent)]"
       role="progressbar"
       aria-label={t("common.completion")}
       aria-valuemin={0}
@@ -323,7 +333,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
       aria-valuenow={percent}
     >
       <motion.div
-        className="h-full rounded-full bg-primary"
+        className="h-full rounded-full bg-[var(--area,var(--primary))]"
         initial={false}
         animate={{ width: `${percent}%` }}
         transition={{ duration: reduced ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
@@ -348,11 +358,21 @@ export function LoadingState({ label }: { label?: string }) {
 }
 export function CheckCircle({ checked = false }: { checked?: boolean }) {
   const reduced = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const previous = useRef(checked);
+  // The reward: a chime, a tick and a burst in the row's area colour when an
+  // item becomes done; a softer note when it is reopened. Never on first paint.
+  useEffect(() => {
+    if (previous.current === checked) return;
+    previous.current = checked;
+    feedback(checked ? "check" : "uncheck", ref.current);
+  }, [checked]);
   return (
     <motion.span
+      ref={ref}
       initial={false}
-      animate={{ scale: checked && !reduced ? [1, 1.18, 1] : 1 }}
-      transition={{ duration: reduced ? 0 : 0.35 }}
+      animate={{ scale: checked && !reduced ? [1, 0.8, 1.22, 1] : 1 }}
+      transition={{ duration: reduced ? 0 : 0.42 }}
       className={joinClasses("check-circle", checked && "is-checked")}
       aria-hidden="true"
     >
@@ -362,18 +382,100 @@ export function CheckCircle({ checked = false }: { checked?: boolean }) {
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.5"
+        strokeWidth="3.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
         <motion.path
-          d="m5 12 4 4L19 6"
+          d="m5 12.5 4.5 4.5L19 7"
           initial={false}
           animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
-          transition={{ duration: reduced ? 0 : 0.3, ease: "easeOut" }}
+          transition={{ duration: reduced ? 0 : 0.28, ease: "easeOut", delay: checked && !reduced ? 0.08 : 0 }}
         />
       </svg>
     </motion.span>
+  );
+}
+
+/** A progress ring for one area. `value` and `max` are counts; the centre is free for a label. */
+export function ProgressRing({
+  value,
+  max,
+  size = 120,
+  stroke = 12,
+  children,
+  label,
+}: {
+  value: number;
+  max: number;
+  size?: number;
+  stroke?: number;
+  children?: ReactNode;
+  label: string;
+}) {
+  const reduced = useReducedMotion();
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const fraction = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
+  return (
+    <div
+      className="relative grid shrink-0 place-items-center"
+      style={{ width: size, height: size }}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value}
+    >
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="color-mix(in srgb, var(--area, var(--primary)) 16%, transparent)"
+          strokeWidth={stroke}
+        />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--area, var(--primary))"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          initial={false}
+          animate={{ strokeDashoffset: circumference * (1 - fraction) }}
+          transition={{ duration: reduced ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+    </div>
+  );
+}
+
+/** Pill links between screens that share one tab (Routines ↔ Medications, Weight ↔ Calendar ↔ Week). */
+export function SubNav({
+  label,
+  items,
+}: {
+  label: string;
+  items: ReadonlyArray<{ href: string; label: string; icon?: IconName }>;
+}) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label={label} className="sub-nav">
+      {items.map((item) => {
+        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return (
+          <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>
+            {item.icon && <Icon name={item.icon} size={17} weight={active ? "fill" : "regular"} />}
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 export function SegmentedControl<T extends string>({

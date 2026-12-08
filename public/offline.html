@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#286e5e" />
+    <meta name="theme-color" content="#6c4df5" />
     <title>rootine · offline</title>
     <style>
       :root {
@@ -15,8 +15,8 @@
       body {
         margin: 0;
         min-height: 100vh;
-        background: #f5f5ee;
-        color: #17332d;
+        background: #eef0f4;
+        color: #14161b;
         padding: max(24px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
       }
       button, a { font: inherit; }
@@ -28,7 +28,7 @@
         font-weight: 750;
         letter-spacing: .08em;
         text-transform: lowercase;
-        color: #286e5e;
+        color: #6c4df5;
       }
       h1 {
         margin: 18px 0 8px;
@@ -37,19 +37,19 @@
       }
       h2 { margin: 0 0 10px; font-size: 17px; }
       p { line-height: 1.6; }
-      .muted { color: #5d6e64; }
+      .muted { color: #5d6270; }
       .offline-day {
         margin: 20px 0 0;
         font-size: 14px;
         font-weight: 650;
-        color: #286e5e;
+        color: #6c4df5;
       }
       .notice,
       .offline-section {
         margin-top: 18px;
-        border: 1px solid #aebfb5;
+        border: 1px solid #14161b1f;
         border-radius: 18px;
-        background: #fffdf7;
+        background: #ffffff;
         padding: 16px;
       }
       .notice strong { display: block; margin-bottom: 4px; }
@@ -61,7 +61,7 @@
         gap: 11px;
         align-items: center;
         border: 0;
-        border-top: 1px solid #e2e8e4;
+        border-top: 1px solid #14161b14;
         background: transparent;
         color: inherit;
         padding: 11px 0;
@@ -75,18 +75,18 @@
         flex: 0 0 26px;
         display: grid;
         place-items: center;
-        border: 1px solid #7e9b8d;
+        border: 1px solid #b9bdc8;
         border-radius: 999px;
-        color: #286e5e;
+        color: #6c4df5;
         font-weight: 750;
       }
       .offline-item[aria-pressed="true"] .offline-mark {
-        background: #286e5e;
-        border-color: #286e5e;
+        background: #6c4df5;
+        border-color: #6c4df5;
         color: white;
       }
       .offline-item[aria-pressed="true"] .offline-item-title {
-        color: #607168;
+        color: #5d6270;
         text-decoration: line-through;
       }
       .offline-actions {
@@ -100,17 +100,17 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 14px;
-        border: 1px solid #8ba497;
+        border-radius: 999px;
+        border: 1px solid #14161b2e;
         padding: 10px 15px;
         text-decoration: none;
-        background: #fffdf7;
-        color: #17332d;
+        background: #ffffff;
+        color: #14161b;
         font-weight: 650;
       }
       .action-primary {
-        border-color: #286e5e;
-        background: #286e5e;
+        border-color: #6c4df5;
+        background: #6c4df5;
         color: white;
       }
       .meta { margin-top: 20px; font-size: 13px; }
@@ -120,32 +120,32 @@
         line-height: 1.55;
       }
       :focus-visible {
-        outline: 3px solid #286e5e;
+        outline: 3px solid #6c4df5;
         outline-offset: 3px;
       }
       @media (prefers-color-scheme: dark) {
-        body { background: #102825; color: #edf4ef; }
-        .brand, .offline-day { color: #8fc9b8; }
-        .muted { color: #b7c8c0; }
+        body { background: #0c0e13; color: #f2f3f6; }
+        .brand, .offline-day { color: #a895ff; }
+        .muted { color: #a4a9b6; }
         .notice, .offline-section, .action {
-          background: #17332d;
-          border-color: #5e7c70;
+          background: #14161b;
+          border-color: #ffffff1f;
         }
-        .offline-item { border-color: #38574e; }
-        .offline-mark { border-color: #779c88; color: #a4ddbe; }
+        .offline-item { border-color: #ffffff14; }
+        .offline-mark { border-color: #4a505e; color: #a895ff; }
         .offline-item[aria-pressed="true"] .offline-mark {
-          background: #a4ddbe;
-          border-color: #a4ddbe;
-          color: #17372d;
+          background: #a895ff;
+          border-color: #a895ff;
+          color: #14102b;
         }
-        .offline-item[aria-pressed="true"] .offline-item-title { color: #b2c5b8; }
-        .action { color: #edf4ef; }
+        .offline-item[aria-pressed="true"] .offline-item-title { color: #a4a9b6; }
+        .action { color: #f2f3f6; }
         .action-primary {
-          background: #a4ddbe;
-          border-color: #a4ddbe;
-          color: #17372d;
+          background: #a895ff;
+          border-color: #a895ff;
+          color: #14102b;
         }
-        :focus-visible { outline-color: #a4ddbe; }
+        :focus-visible { outline-color: #a895ff; }
       }
     </style>
     <script src="/offline.js" defer></script>

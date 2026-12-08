@@ -1,40 +1,25 @@
 "use client";
-import { Link } from "next-view-transitions";
-import { Icon } from "@/components/Icon";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
-import { Card, CheckCircle, EmptyState, SectionHeading } from "@/components/ui";
+import { CheckCircle } from "@/components/ui";
+import { SectionCard } from "./SectionCard";
 import { useTodayContext } from "./TodayContext";
 
 export function HealthSection() {
   const { t, time } = useLanguage();
   const { todayMedication, pendingIds, toggleMedication } = useTodayContext();
 
+  // Medications appear on Today only when one is due.
+  if (todayMedication.length === 0) return null;
+
   return (
-    <Card>
-      <SectionHeading
-        title={t("dashboard.healthToday")}
-        action={
-          <Link
-            className="inline-flex min-h-8 items-center gap-1 text-sm text-primary"
-            href="/health"
-          >
-            {t("common.manage")}
-            <Icon name="chevron" size={15} />
-          </Link>
-        }
-      />
-      <div className="mt-5">
-        {todayMedication.length === 0 ? (
-          <EmptyState
-            action={
-              <Link href="/health" className="btn btn-secondary">
-                {t("health.add")}
-              </Link>
-            }
-          >
-            {t("dashboard.noMedicationToday")}
-          </EmptyState>
-        ) : (
+    <SectionCard
+      area="health"
+      icon="health"
+      title={t("dashboard.healthToday")}
+      link={{ href: "/health", label: t("common.manage") }}
+    >
+      <div>
+        {(
           <ul>
             {todayMedication.map((reminder) => {
               const pendingKey = `medication:${reminder.id}`;
@@ -75,6 +60,6 @@ export function HealthSection() {
           </ul>
         )}
       </div>
-    </Card>
+    </SectionCard>
   );
 }

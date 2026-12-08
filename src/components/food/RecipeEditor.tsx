@@ -439,7 +439,7 @@ export function RecipeEditor({
       {draftError && <ErrorNotice>{t(`food.draftError.${draftError}` as TranslationKey)}</ErrorNotice>}
       {saveError && <ErrorNotice>{t("food.actionError")}</ErrorNotice>}
       <div className="flex flex-wrap justify-end gap-2">
-        <Link href={recipe ? `/food/recipes/${recipe.id}` : "/food"} className="btn btn-ghost btn-md">
+        <Link href={recipe ? `/food/recipes/${recipe.id}` : "/food?tab=recipes"} className="btn btn-ghost btn-md">
           {t("common.cancel")}
         </Link>
         <Button type="submit" variant="primary" busy={busy}>

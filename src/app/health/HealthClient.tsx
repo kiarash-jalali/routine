@@ -1,4 +1,5 @@
 "use client";
+import { RoutinesTabs } from "@/components/life/LifeLinks";
 import { useState } from "react";
 import { Link } from "next-view-transitions";
 import { Icon } from "@/components/Icon";
@@ -105,7 +106,8 @@ export function HealthClient({
     );
   }
   return (
-    <PageShell>
+    <PageShell className="area-health">
+      <RoutinesTabs />
       <PageHeader
         title={t("health.title")}
         description={t("health.body")}

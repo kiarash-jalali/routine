@@ -1,7 +1,7 @@
 "use client";
 
+import { ProgressTabs } from "@/components/life/LifeLinks";
 import { useEffect, useState } from "react";
-import { Link } from "next-view-transitions";
 import { AnimatedList, AnimatedListItem } from "@/components/Motion";
 import {
   Button,
@@ -72,7 +72,8 @@ export function BodyClient({
 
   if (!profile) {
     return (
-      <PageShell>
+      <PageShell className="area-body">
+        <ProgressTabs />
         <PageHeader title={t("body.title")} description={t("body.description")} />
         <BodySetup
           today={today}
@@ -122,15 +123,13 @@ export function BodyClient({
   }
 
   return (
-    <PageShell>
+    <PageShell className="area-body">
+      <ProgressTabs />
       <PageHeader
         title={t("body.title")}
         description={t("body.description")}
         actions={
           <>
-            <Link href="/review" className="btn btn-ghost btn-md">
-              {t("nav.review")}
-            </Link>
             <Button onClick={() => setEditingProfile(true)}>{t("body.editProfile")}</Button>
             <Button variant="primary" onClick={() => setEditor("new")}>
               {t("body.add")}

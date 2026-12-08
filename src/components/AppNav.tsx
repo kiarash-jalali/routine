@@ -4,19 +4,28 @@ import { useLinkStatus } from "next/link";
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { type CSSProperties } from "react";
-import { BrandMark, Icon } from "@/components/Icon";
+import { BrandMark, Icon, type IconName } from "@/components/Icon";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
+import type { TranslationKey } from "@/lib/i18n";
 
-const navItems = [
-  { href: "/dashboard", label: "nav.today", icon: "today" },
-  { href: "/routines", label: "nav.routines", icon: "routines" },
-  { href: "/checkin", label: "nav.checkin", icon: "checkin" },
-  { href: "/history", label: "nav.history", icon: "history" },
-  { href: "/food", label: "nav.food", icon: "food" },
-  { href: "/health", label: "nav.health", icon: "health" },
-  { href: "/workouts", label: "nav.workouts", icon: "sport" },
-] as const;
+/**
+ * Five destinations, no more (docs/design-system.md §5). Screens that are not a
+ * tab belong to the tab in `match`, so the right tab stays lit.
+ */
+const navItems: ReadonlyArray<{
+  href: string;
+  label: TranslationKey;
+  icon: IconName;
+  area: string;
+  match: readonly string[];
+}> = [
+  { href: "/dashboard", label: "nav.today", icon: "today", area: "area-gold", match: ["/dashboard", "/checkin"] },
+  { href: "/routines", label: "nav.routines", icon: "routines", area: "area-routine", match: ["/routines", "/health"] },
+  { href: "/workouts", label: "nav.workouts", icon: "sport", area: "area-train", match: ["/workouts"] },
+  { href: "/food", label: "nav.food", icon: "food", area: "area-food", match: ["/food"] },
+  { href: "/body", label: "nav.progress", icon: "progress", area: "area-body", match: ["/body", "/history", "/review"] },
+];
 
 function NavPending() {
   const { t } = useLanguage();
@@ -27,35 +36,39 @@ function NavPending() {
 export function AppNav() {
   const { t } = useLanguage();
   const pathname = usePathname();
-  // Sub-routes (such as /food/recipes/…) keep their section's tab active.
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const activeIndex = navItems.findIndex((item) => isActive(item.href));
+  const isActive = (paths: readonly string[]) =>
+    paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const activeIndex = navItems.findIndex((item) => isActive(item.match));
 
   return (
     <aside className="app-navigation">
       <Link href="/dashboard" className="brand-link" aria-label={t("nav.home")}>
         <BrandMark />
-        <span>rootine<span className="brand-caption">{t("nav.tagline")}</span></span>
+        <span>rootine</span>
       </Link>
-      <nav aria-label={t("nav.main")} className="nav-tabs" style={{ "--nav-count": navItems.length, ...(activeIndex >= 0 ? { "--active-tab": activeIndex } : {}) } as CSSProperties}>
+      <nav
+        aria-label={t("nav.main")}
+        className="nav-tabs"
+        style={{ "--nav-count": navItems.length, ...(activeIndex >= 0 ? { "--active-tab": activeIndex } : {}) } as CSSProperties}
+      >
         {activeIndex >= 0 && <span className="nav-indicator" aria-hidden="true" />}
-        {navItems.map((item) => (
-          <Link key={item.href} href={item.href} className="nav-tab" aria-current={isActive(item.href) ? "page" : undefined}>
-            <Icon name={item.icon} size={21} />
-            <span>{t(item.label)}</span>
-            <NavPending />
-          </Link>
-        ))}
+        {navItems.map((item) => {
+          const active = isActive(item.match);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`nav-tab ${item.area}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon name={item.icon} size={24} weight={active ? "fill" : "regular"} />
+              <span>{t(item.label)}</span>
+              <NavPending />
+            </Link>
+          );
+        })}
       </nav>
       <div className="nav-footer">
-        <Link href="/settings" className="logout-button" aria-current={pathname === "/settings" ? "page" : undefined} aria-label={t("nav.settings")}>
-          <Icon name="settings" size={19} />
-          <span>{t("nav.settings")}</span>
-        </Link>
-        <Link href="/guide" className="logout-button" aria-current={pathname === "/guide" ? "page" : undefined} aria-label={t("nav.guide")}>
-          <Icon name="help" size={19} />
-          <span>{t("nav.guide")}</span>
-        </Link>
         {process.env.NODE_ENV !== "production" && (
           <Link
             href="/design-lab"
@@ -63,13 +76,26 @@ export function AppNav() {
             aria-current={pathname === "/design-lab" ? "page" : undefined}
             aria-label={t("nav.designLab")}
           >
-            <Icon name="spark" size={19} />
+            <Icon name="spark" size={20} />
             <span>{t("nav.designLab")}</span>
           </Link>
         )}
-        <div className="hidden lg:block">
+        <div className="hidden md:block">
           <ThemeToggle />
         </div>
+        <Link href="/guide" className="logout-button" aria-current={pathname === "/guide" ? "page" : undefined} aria-label={t("nav.guide")}>
+          <Icon name="help" size={22} weight={pathname === "/guide" ? "fill" : "regular"} />
+          <span>{t("nav.guide")}</span>
+        </Link>
+        <Link
+          href="/settings"
+          className="logout-button"
+          aria-current={pathname === "/settings" || pathname === "/feedback" ? "page" : undefined}
+          aria-label={t("nav.settings")}
+        >
+          <Icon name="user" size={24} weight={pathname === "/settings" ? "fill" : "regular"} />
+          <span>{t("nav.settings")}</span>
+        </Link>
       </div>
     </aside>
   );
