@@ -1,4 +1,5 @@
 "use client";
+import { RoutinesTabs } from "@/components/life/LifeLinks";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
 
 import { useRef, useState } from "react";
@@ -191,9 +192,9 @@ export function RoutinesClient({
       (filter === "active" ? routine.is_active : !routine.is_active),
   );
   return (
-    <PageShell>
+    <PageShell className="area-routine">
+      <RoutinesTabs />
       <PageHeader
-        eyebrow={t("routine.eyebrow")}
         title={t("nav.routines")}
         description={t("routine.description")}
         actions={
@@ -265,18 +266,10 @@ export function RoutinesClient({
                 className="list-row flex-wrap sm:flex-nowrap"
               >
                 <span
-                  className={`icon-tile ${!routine.is_active ? "bg-surface-soft text-muted" : routine.preferred_time && routine.preferred_time < "12:00" ? "amber" : ""}`}
+                  className={`icon-tile ${!routine.is_active ? "opacity-50 grayscale" : ""}`}
+                  aria-hidden="true"
                 >
-                  <Icon
-                    name={
-                      !routine.is_active
-                        ? "pause"
-                        : routine.preferred_time &&
-                            routine.preferred_time >= "17:00"
-                          ? "moon"
-                          : "sun"
-                    }
-                  />
+                  <Icon name={routine.is_active ? "routines" : "pause"} size={20} weight="fill" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p

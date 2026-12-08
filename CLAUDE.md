@@ -38,6 +38,11 @@ The developer works on Windows. In PowerShell, `npm.cmd` may be needed instead o
 - `src/lib/i18n/en.ts` + `fa.ts` — every user-facing string. Parity is tested.
 - `src/components/ui.tsx` — shared primitives. Reuse them; don't clone page-specific variants.
 - `src/app/globals.css` owns the design system; `foundations.css` holds palettes/RTL/Persian font.
+  Read `docs/design-system.md` before any UI change: area colours (`area-*` classes re-point
+  `--primary`), five-tab nav, type, motion and voice rules.
+- Feedback (sound, haptics, bursts) only goes through `src/lib/feedback.ts`; the ambient canvas and
+  global tap/error responses live in `src/components/Ambient.tsx`. Icons: `src/components/Icon.tsx`
+  maps names to Phosphor (one family; `weight="fill"` for active states).
 - `supabase/migrations/` — ordered SQL. Read `supabase/MIGRATIONS.md` before touching it.
 - `docs/` — architecture, life-management (health/workouts/notifications), agent boundary.
 - `docs/nutrition-roadmap.md` — spec for body, food catalog, recipes, meal plan, groceries, food log,
@@ -85,7 +90,9 @@ The developer works on Windows. In PowerShell, `npm.cmd` may be needed instead o
 
 - The nutrition roadmap (S0–S7c) is complete and merged. Not built: average steps in the weekly
   review (routines have no step count) and the optional CSV import on `/body`.
-- Next planned work: a full UI redesign, deliberately left until every feature existed.
+- The full UI redesign (December 2026) replaced the sage/cream look: tokens, five-tab nav
+  (Today · Routines · Train · Food · Progress), Today hero, sport-style Train with a session
+  player, Log-first Food, sound/haptic feedback and rewritten en/fa copy.
 - Production has every migration in `supabase/migrations/`. Four were run by hand in the SQL editor
   and are missing from Supabase's migration history (listed in `MIGRATIONS.md`), so never run a
   blanket `supabase db push`.

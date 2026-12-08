@@ -1,9 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Link } from "next-view-transitions";
-import { Icon } from "@/components/Icon";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
-import { Card, SectionHeading } from "@/components/ui";
+import { SectionCard } from "./SectionCard";
 import { defaultWeekStart } from "@/lib/nutrition/body";
 import { weekdayOf } from "@/lib/nutrition/plan";
 import { useTodayContext } from "./TodayContext";
@@ -22,17 +20,12 @@ export function WeeklyReviewCard() {
   if (!mounted || weekdayOf(todayKey) !== startsOn) return null;
 
   return (
-    <Card>
-      <SectionHeading
-        title={t("review.todayTitle")}
-        description={t("review.todayBody")}
-        action={
-          <Link className="inline-flex min-h-8 items-center gap-1 text-sm text-primary" href="/review">
-            {t("review.open")}
-            <Icon name="chevron" size={15} />
-          </Link>
-        }
-      />
-    </Card>
+    <SectionCard
+      area="body"
+      icon="progress"
+      title={t("review.todayTitle")}
+      description={t("review.todayBody")}
+      link={{ href: "/review", label: t("review.open") }}
+    />
   );
 }

@@ -77,7 +77,7 @@ test("loading shells mirror the revised page hierarchy", () => {
   const settings = source("src/app/settings/loading.tsx");
   const checkin = source("src/app/checkin/loading.tsx");
 
-  assert.match(dashboard, /card mb-7 h-28/);
+  assert.match(dashboard, /hero-card h-80/);
   assert.match(settings, /grid items-start gap-8 xl:grid-cols-2/);
   assert.match(settings, /space-y-8/);
   assert.match(checkin, /card h-28/);

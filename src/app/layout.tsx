@@ -9,16 +9,15 @@ import { LanguageProvider } from "@/components/preferences/LanguageProvider";
 import { ThemeController } from "@/components/preferences/ThemeController";
 import { isLanguage, languageCookieKey, languageScript } from "@/lib/i18n";
 import { themeScript } from "@/lib/theme";
-import "@fontsource-variable/fraunces/wght.css";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/manrope/wght.css";
 import "@fontsource-variable/vazirmatn/wght.css";
-import "@fontsource-variable/dm-sans/wght.css";
-import "@fontsource/dm-mono/latin-400.css";
 import "./globals.css";
 import "./foundations.css";
 
 export const metadata: Metadata = {
   title: { default: "rootine", template: "%s · rootine" },
-  description: "A calm, routine-first way to shape each day.",
+  description: "Routines, tasks, food and training in one daily plan.",
   applicationName: "rootine",
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false },
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f5ee",
+  themeColor: "#eef0f4",
   viewportFit: "cover",
 };
 

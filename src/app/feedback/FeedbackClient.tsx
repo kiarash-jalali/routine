@@ -75,7 +75,6 @@ export function FeedbackClient({ userId }: { userId: string }) {
   return (
     <PageShell className="max-w-3xl">
       <PageHeader
-        eyebrow={t("feedback.eyebrow")}
         title={t("feedback.title")}
         description={t("feedback.body")}
       />

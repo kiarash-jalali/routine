@@ -1,4 +1,4 @@
-const SW_VERSION = "v7";
+const SW_VERSION = "v8";
 const CACHE_PREFIX = "rootine-";
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${SW_VERSION}`;
 const ASSET_CACHE = `${CACHE_PREFIX}assets-${SW_VERSION}`;

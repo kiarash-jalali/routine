@@ -1,24 +1,32 @@
 "use client";
-import { Link } from "next-view-transitions";
-import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
-export function LifeLinks() {
+import { SubNav } from "@/components/ui";
+
+/** Routines and medications share the Routines tab: both are repeating schedules. */
+export function RoutinesTabs() {
   const { t } = useLanguage();
-  const path = usePathname();
   return (
-    <nav aria-label={t("nav.life")} className="life-links">
-      <Link
-        href="/health"
-        aria-current={path === "/health" ? "page" : undefined}
-      >
-        {t("nav.health")}
-      </Link>
-      <Link
-        href="/workouts"
-        aria-current={path === "/workouts" ? "page" : undefined}
-      >
-        {t("nav.workouts")}
-      </Link>
-    </nav>
+    <SubNav
+      label={t("nav.routines")}
+      items={[
+        { href: "/routines", label: t("nav.routines"), icon: "routines" },
+        { href: "/health", label: t("nav.health"), icon: "health" },
+      ]}
+    />
+  );
+}
+
+/** Weight, the check-in calendar and the weekly review share the Progress tab. */
+export function ProgressTabs() {
+  const { t } = useLanguage();
+  return (
+    <SubNav
+      label={t("nav.progress")}
+      items={[
+        { href: "/body", label: t("nav.body"), icon: "body" },
+        { href: "/history", label: t("nav.history"), icon: "calendar" },
+        { href: "/review", label: t("nav.reviewShort"), icon: "progress" },
+      ]}
+    />
   );
 }

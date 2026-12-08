@@ -12,14 +12,21 @@ import { consumeFirstRoutineSuccess } from "@/lib/firstRun";
 import type { NotificationPreference } from "@/lib/db/notifications";
 import { TodayContext } from "@/components/today/TodayContext";
 import { TaskSheets } from "@/components/today/TaskSheets";
-import { TodayStats } from "@/components/today/TodayStats";
 import { DayOneCard, FirstSuccessCard } from "@/components/today/TopCards";
-import { UpNextCard } from "@/components/today/UpNextCard";
+import { TodayHero } from "@/components/today/TodayHero";
 import { mainSections, sideSections } from "@/components/today/sections";
 import {
   useTodayState,
   type TodayInitialData,
 } from "@/components/today/useTodayState";
+
+function greetingKey(now: Date) {
+  const hour = now.getHours();
+  if (hour < 5) return "dashboard.greetNight";
+  if (hour < 12) return "dashboard.greetMorning";
+  if (hour < 18) return "dashboard.greetAfternoon";
+  return "dashboard.greetEvening";
+}
 
 export function DashboardClient({
   initialNotificationPreference,
@@ -33,6 +40,15 @@ export function DashboardClient({
     null,
   );
   const { setShowTaskForm } = today;
+  // The server's clock is not the device's: render a neutral title, then greet
+  // by local time after hydration and again whenever the app comes back.
+  const [greeting, setGreeting] = useState<ReturnType<typeof greetingKey> | null>(null);
+  useEffect(() => {
+    const update = () => setGreeting(greetingKey(new Date()));
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
 
   useEffect(() => {
     const routineTitle = consumeFirstRoutineSuccess();
@@ -66,8 +82,7 @@ export function DashboardClient({
             month: "long",
             day: "numeric",
           })}
-          title={t("nav.today")}
-          description={t("product.todayBody")}
+          title={t(greeting ?? "nav.today")}
           actions={
             <MomentSource id="add-task">
               <Button
@@ -75,7 +90,7 @@ export function DashboardClient({
                 variant="primary"
                 onClick={today.openTaskForm}
               >
-                <Icon name="plus" size={18} />
+                <Icon name="plus" size={18} weight="bold" />
                 {t("product.addTask")}
               </Button>
             </MomentSource>
@@ -92,15 +107,14 @@ export function DashboardClient({
             <ErrorNotice>{today.error}</ErrorNotice>
           </div>
         </Collapse>
-        <UpNextCard />
-        <TodayStats />
-        <div className="dashboard-main-grid grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="space-y-6">
+        <div className="dashboard-main-grid grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-5">
+            <TodayHero />
             {mainSections.map(({ id, Component }) => (
               <Component key={id} />
             ))}
           </div>
-          <div className="dashboard-side space-y-6">
+          <div className="dashboard-side space-y-5 xl:sticky xl:top-10">
             {sideSections.map(({ id, Component }) => (
               <Component key={id} />
             ))}

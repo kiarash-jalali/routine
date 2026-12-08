@@ -56,14 +56,14 @@ function themeColor(
 ) {
   if (mode === "auto") {
     return {
-      morning: "#f8f4e9",
-      day: "#f5f5ee",
-      evening: "#f5ede5",
-      night: "#102825",
+      morning: "#f1f0ec",
+      day: "#eef0f4",
+      evening: "#eeecf2",
+      night: "#0c0e13",
     }[period];
   }
 
-  return resolved === "dark" ? "#102825" : "#f5f5ee";
+  return resolved === "dark" ? "#0c0e13" : "#eef0f4";
 }
 
 export function applyTheme(mode: ThemeMode, now = new Date()) {
@@ -112,4 +112,4 @@ export function themeSnapshot(): ThemeMode {
   return isThemeMode(mode) ? mode : "auto";
 }
 
-export const themeScript = `(()=>{let m;try{m=localStorage.getItem('${themeStorageKey}')}catch{}m=m==='auto'||m==='system'||m==='light'||m==='dark'?m:'auto';const h=new Date().getHours(),p=${themePeriodExpression},s=window.matchMedia('(prefers-color-scheme: dark)').matches,t=m==='system'?(s?'dark':'light'):m==='auto'?(p==='night'?'dark':'light'):m,r=document.documentElement;r.dataset.themeMode=m;r.dataset.period=p;r.dataset.theme=t;const c=m==='auto'?({morning:'#f8f4e9',day:'#f5f5ee',evening:'#f5ede5',night:'#102825'})[p]:t==='dark'?'#102825':'#f5f5ee';document.querySelectorAll('meta[name="theme-color"]').forEach(e=>e.setAttribute('content',c))})()`;
+export const themeScript = `(()=>{let m;try{m=localStorage.getItem('${themeStorageKey}')}catch{}m=m==='auto'||m==='system'||m==='light'||m==='dark'?m:'auto';const h=new Date().getHours(),p=${themePeriodExpression},s=window.matchMedia('(prefers-color-scheme: dark)').matches,t=m==='system'?(s?'dark':'light'):m==='auto'?(p==='night'?'dark':'light'):m,r=document.documentElement;r.dataset.themeMode=m;r.dataset.period=p;r.dataset.theme=t;const c=m==='auto'?({morning:'#f1f0ec',day:'#eef0f4',evening:'#eeecf2',night:'#0c0e13'})[p]:t==='dark'?'#0c0e13':'#eef0f4';document.querySelectorAll('meta[name="theme-color"]').forEach(e=>e.setAttribute('content',c))})()`;

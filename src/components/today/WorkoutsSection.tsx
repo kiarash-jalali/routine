@@ -1,40 +1,25 @@
 "use client";
-import { Link } from "next-view-transitions";
-import { Icon } from "@/components/Icon";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
-import { Card, CheckCircle, EmptyState, SectionHeading } from "@/components/ui";
+import { CheckCircle } from "@/components/ui";
+import { SectionCard } from "./SectionCard";
 import { useTodayContext } from "./TodayContext";
 
 export function WorkoutsSection() {
   const { t, time } = useLanguage();
   const { todayWorkouts, pendingIds, toggleWorkout } = useTodayContext();
 
+  // Training lives on its own tab; Today only shows it when a session is due.
+  if (todayWorkouts.length === 0) return null;
+
   return (
-    <Card>
-      <SectionHeading
-        title={t("dashboard.sportToday")}
-        action={
-          <Link
-            className="inline-flex min-h-8 items-center gap-1 text-sm text-primary"
-            href="/workouts"
-          >
-            {t("common.manage")}
-            <Icon name="chevron" size={15} />
-          </Link>
-        }
-      />
-      <div className="mt-5">
-        {todayWorkouts.length === 0 ? (
-          <EmptyState
-            action={
-              <Link href="/workouts" className="btn btn-secondary">
-                {t("workout.add")}
-              </Link>
-            }
-          >
-            {t("dashboard.noSportToday")}
-          </EmptyState>
-        ) : (
+    <SectionCard
+      area="train"
+      icon="sport"
+      title={t("dashboard.sportToday")}
+      link={{ href: "/workouts", label: t("workout.open") }}
+    >
+      <div>
+        {(
           <ul>
             {todayWorkouts.map((session) => {
               const pendingKey = `workout:${session.id}`;
@@ -73,6 +58,6 @@ export function WorkoutsSection() {
           </ul>
         )}
       </div>
-    </Card>
+    </SectionCard>
   );
 }

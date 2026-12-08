@@ -10,6 +10,7 @@ import {
 } from "@/components/MomentPopup";
 import { ThemePicker } from "@/components/preferences/ThemePicker";
 import { LanguagePicker } from "@/components/preferences/LanguagePicker";
+import { FeedbackPicker } from "@/components/preferences/FeedbackPicker";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
 import {
   Button,
@@ -310,7 +311,6 @@ export function SettingsClient({
   return (
     <PageShell>
       <PageHeader
-        eyebrow={t("settings.space")}
         title={t("settings.title")}
         description={t("settings.description")}
       />
@@ -363,6 +363,7 @@ export function SettingsClient({
               <div className="my-6 border-t border-border" />
               <div className="grid gap-6">
                 <ThemePicker />
+                <FeedbackPicker />
                 <div className="space-y-2">
                   <LanguagePicker />
                   <p className="text-sm leading-6 text-muted">

@@ -47,7 +47,7 @@ export default async function FoodPage({
 }) {
   const { supabase, userId } = await requireServerUser();
   const { tab, day, week } = await searchParams;
-  const initialTab: FoodTab = TABS.find((value) => value === tab) ?? "recipes";
+  const initialTab: FoodTab = TABS.find((value) => value === tab) ?? "log";
   const serverDay = (await getServerLocalDay()) ?? new Date().toISOString().slice(0, 10);
   // A day in the URL is only used when it is a real date that isn't in the future.
   // The device may already be a day ahead of the server's fallback (UTC) day.

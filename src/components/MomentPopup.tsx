@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Icon, type IconName } from "@/components/Icon";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
+import { feedback, firedRecently } from "@/lib/feedback";
 
 export type MomentTone = "success" | "warm" | "info";
 
@@ -17,20 +18,6 @@ export type MomentNotice = {
   sourceId?: string | undefined;
   durationMs?: number | undefined;
 };
-
-function useMobileMomentLayout() {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 767px)");
-    const sync = () => setIsMobile(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-
-  return isMobile;
-}
 
 export function MomentSource({
   id,
@@ -61,7 +48,6 @@ export function MomentPopup({
 }) {
   const reduced = useReducedMotion();
   const { t } = useLanguage();
-  const isMobile = useMobileMomentLayout();
   const [mounted, setMounted] = useState(false);
   const dismissRef = useRef(onDismiss);
 
@@ -76,6 +62,19 @@ export function MomentPopup({
   useEffect(() => {
     dismissRef.current = onDismiss;
   }, [onDismiss]);
+
+  // Each popup is also heard and felt: the day saved celebrates, a removal
+  // sounds lower, a save pops. A check already chimed from its own circle.
+  useEffect(() => {
+    if (!notice) return;
+    if (firedRecently(["check", "uncheck"])) return;
+    const source = notice.sourceId
+      ? document.querySelector(`[data-moment-source="${CSS.escape(notice.sourceId)}"]`)
+      : null;
+    if (notice.tone === "warm") feedback("celebrate", source);
+    else if (notice.icon === "trash") feedback("remove");
+    else feedback("save", source);
+  }, [notice]);
 
   useEffect(() => {
     if (!notice) return;
@@ -94,14 +93,10 @@ export function MomentPopup({
         <motion.div
           key={notice.id}
           className="moment-popup-wrap"
-          initial={{ opacity: 0, y: reduced ? 0 : isMobile ? 14 : -18 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{
-            opacity: 0,
-            y: reduced ? 0 : isMobile ? 8 : -8,
-            scale: reduced ? 1 : 0.98,
-          }}
-          transition={{ duration: reduced ? 0 : 0.2, ease: "easeOut" }}
+          initial={{ opacity: 0, y: reduced ? 0 : -28, scale: reduced ? 1 : 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: reduced ? 0 : -16, scale: reduced ? 1 : 0.96 }}
+          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 30 }}
           role="status"
           aria-live="polite"
         >
@@ -112,7 +107,7 @@ export function MomentPopup({
             aria-label={`${notice.title}${notice.detail ? ` ${notice.detail}` : ""}. ${t("common.dismiss")}`}
           >
             <span className="moment-popup-icon" aria-hidden="true">
-              <Icon name={notice.icon ?? "spark"} size={19} />
+              <Icon name={notice.icon ?? "spark"} size={20} weight="bold" />
             </span>
             <span className="min-w-0 flex-1 text-start">
               <strong className="moment-popup-title">{notice.title}</strong>

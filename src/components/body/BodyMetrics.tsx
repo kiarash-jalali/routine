@@ -30,21 +30,21 @@ function Metric({
   badge?: ReactNode;
 }) {
   return (
-    <Card tone="soft" className="min-w-0">
+    <Card className="min-w-0 !p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] text-muted">{label}</p>
+        <p className="text-[13px] font-bold text-muted">{label}</p>
         {badge}
       </div>
       <p
         className={
           placeholder
-            ? "mt-2 text-base font-medium text-muted"
-            : "stat-value mt-2 text-2xl tracking-tight"
+            ? "mt-2 text-sm font-semibold text-muted"
+            : "stat-value mt-1.5 text-[28px] leading-tight"
         }
       >
         {value}
       </p>
-      {detail && <p className="mt-1 text-sm leading-6 text-muted">{detail}</p>}
+      {detail && <p className="mt-1 text-xs leading-5 text-muted">{detail}</p>}
     </Card>
   );
 }
@@ -76,7 +76,7 @@ export function BodyMetrics({
   const setByYou = <Pill>{t("body.setByYou")}</Pill>;
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
       <Metric
         label={t("body.trend")}
         placeholder={current === null}

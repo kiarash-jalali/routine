@@ -5,12 +5,11 @@ import { AnimatedList, AnimatedListItem } from "@/components/Motion";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
 import {
   Button,
-  Card,
   CheckCircle,
   EmptyState,
-  SectionHeading,
   SegmentedControl,
 } from "@/components/ui";
+import { SectionCard } from "./SectionCard";
 import { checkinItemKey } from "@/lib/checkinProgress";
 import { formatDueTime } from "./taskFormat";
 import { useTodayContext } from "./TodayContext";
@@ -36,20 +35,21 @@ export function TasksSection() {
         : tasks;
 
   return (
-    <Card>
-      <SectionHeading
-        title={t("product.tasks")}
-        action={
-          <button
-            className="icon-button -me-2 -mt-2"
-            aria-label={t("product.addTask")}
-            onClick={openTaskForm}
-          >
-            <Icon name="plus" />
-          </button>
-        }
-      />
-      <div className="mt-4 mb-6">
+    <SectionCard
+      area="task"
+      icon="tasks"
+      title={t("product.tasks")}
+      action={
+        <button
+          className="icon-button -me-2 text-[var(--area-ink)]"
+          aria-label={t("product.addTask")}
+          onClick={openTaskForm}
+        >
+          <Icon name="plus" size={22} weight="bold" />
+        </button>
+      }
+    >
+      <div className="mb-4">
         <SegmentedControl
           value={filter}
           onChange={setFilter}
@@ -65,6 +65,7 @@ export function TasksSection() {
         {visibleTasks.length === 0 ? (
           <AnimatedListItem key="empty">
             <EmptyState
+              icon="tasks"
               action={
                 filter !== "done" ? (
                   <Button variant="primary" onClick={openTaskForm}>
@@ -123,6 +124,6 @@ export function TasksSection() {
           ))
         )}
       </AnimatedList>
-    </Card>
+    </SectionCard>
   );
 }

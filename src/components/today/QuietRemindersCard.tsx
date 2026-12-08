@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/preferences/LanguageProvider";
-import { Button, Card, ErrorNotice, SectionHeading } from "@/components/ui";
+import { Button, ErrorNotice } from "@/components/ui";
+import { SectionCard } from "./SectionCard";
 import { changeTimeHref, type AdaptiveCategory } from "@/lib/adaptiveReminders";
 import { keepReminders, pauseReminders, restartReminders } from "@/lib/db/reminderAdaptations";
 import { useTodayContext } from "./TodayContext";
@@ -39,12 +40,13 @@ export function QuietRemindersCard() {
   }
 
   return (
-    <Card tone="soft">
-      <SectionHeading
-        title={t("quietReminders.title")}
-        description={t("quietReminders.body", { name: t(`quietReminders.${category}`) })}
-      />
-      <div className="mt-4 flex flex-wrap gap-2">
+    <SectionCard
+      area="gold"
+      icon="bell"
+      title={t("quietReminders.title")}
+      description={t("quietReminders.body", { name: t(`quietReminders.${category}`) })}
+    >
+      <div className="flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => void run(category, keepReminders)}>
           {t("quietReminders.keep")}
         </Button>
@@ -66,6 +68,6 @@ export function QuietRemindersCard() {
           <ErrorNotice>{t("common.error")}</ErrorNotice>
         </div>
       )}
-    </Card>
+    </SectionCard>
   );
 }

@@ -1,50 +1,35 @@
+/* Palettes by time of day, RTL and the Persian font. Tokens live in globals.css. */
 :root[data-theme-mode="auto"][data-period="morning"] {
-  --background: #f8f4e9;
-  --surface: #fffdf7e6;
-  --surface-soft: #f1eddf;
-  --primary: #60744a;
-  --primary-strong: #495c38;
-  --primary-soft: #e8ecda;
+  --background: #f1f0ec;
 }
 :root[data-theme-mode="auto"][data-period="evening"] {
-  --background: #f5ede5;
-  --surface: #fffbf5de;
-  --surface-soft: #eee3d9;
-  --primary: #855846;
-  --primary-strong: #704736;
-  --primary-soft: #f0ded2;
+  --background: #eeecf2;
 }
 :root[lang="fa"] {
   --font-body: "Vazirmatn Variable", sans-serif;
   --font-display: "Vazirmatn Variable", sans-serif;
   --font-data: "Vazirmatn Variable", sans-serif;
 }
+:root[lang="fa"] .page-title,
+:root[lang="fa"] .display-title,
+:root[lang="fa"] .sheet-title,
+:root[lang="fa"] .section-title,
+:root[lang="fa"] .stat-value {
+  letter-spacing: 0;
+  font-weight: 800;
+}
+:root[lang="fa"] body {
+  line-height: 1.6;
+}
 body,
 .card,
 .app-navigation,
-.field,
-.button {
+.field {
   transition-property: background-color, color, border-color, box-shadow;
-  transition-duration: 700ms;
-}
-.intro-illustration {
-  display: grid;
-  gap: 16px;
-  margin-block: 32px;
-}
-.intro-example {
-  display: flex;
-  align-items: start;
-  gap: 16px;
-  padding: 20px;
-  background: var(--surface-soft);
-  border-radius: 20px;
+  transition-duration: 600ms;
 }
 [dir="rtl"] .text-left {
   text-align: right;
-}
-[dir="rtl"] .segmented-indicator {
-  transform: translateX(calc(var(--segment-index) * -100%));
 }
 /* Mirror the path, not the <svg>, so hover/rotate transforms on the icon still compose. */
 [dir="rtl"] .icon-directional > path {
@@ -53,7 +38,7 @@ body,
   transform-origin: center;
 }
 [dir="rtl"] .switch[aria-checked="true"]::after {
-  transform: translateX(-18px);
+  transform: translateX(-20px);
 }
 input[type="time"],
 input[type="date"],
@@ -69,45 +54,7 @@ input[type="email"] {
   body,
   .card,
   .app-navigation,
-  .field,
-  .button {
+  .field {
     transition: none;
   }
-}
-.life-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-block: 12px 24px;
-}
-.life-links a {
-  padding: 10px 18px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  font-size: 14px;
-}
-.life-links a[aria-current="page"] {
-  background: var(--primary-soft);
-  color: var(--primary-strong);
-}
-.life-links a:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.sheet-close {
-  position: absolute;
-  inset-inline-end: 12px;
-  top: 12px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-soft);
-  z-index: 1;
-}
-.sheet-title {
-  padding-inline-end: 36px;
 }

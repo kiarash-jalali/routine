@@ -75,7 +75,6 @@ export default function GuidePage() {
   return (
     <PageShell className="max-w-3xl">
       <PageHeader
-        eyebrow={t("settings.guide")}
         title={t("guide.title")}
         description={t("guide.body")}
       />

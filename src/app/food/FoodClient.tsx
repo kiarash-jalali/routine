@@ -138,7 +138,8 @@ export function FoodClient({
 
   function url(nextTab: FoodTab, nextWeek: string) {
     const params = new URLSearchParams();
-    if (nextTab !== "recipes") params.set("tab", nextTab);
+    // Log is the everyday tab, so it owns the bare /food URL.
+    if (nextTab !== "log") params.set("tab", nextTab);
     if ((nextTab === "plan" || nextTab === "groceries") && nextWeek !== currentWeekStart) {
       params.set("week", nextWeek);
     }
@@ -174,14 +175,14 @@ export function FoodClient({
   }
 
   return (
-    <PageShell>
+    <PageShell className="area-food">
       <PageHeader
         title={t("food.title")}
         description={t("food.description")}
         actions={
           tab === "recipes" ? (
             <Link href="/food/recipes/new" className="btn btn-primary btn-md">
-              <Icon name="plus" size={18} />
+              <Icon name="plus" size={18} weight="bold" />
               {t("food.newRecipe")}
             </Link>
           ) : undefined
@@ -193,11 +194,11 @@ export function FoodClient({
           value={tab}
           onChange={changeTab}
           options={[
-            { value: "plan", label: t("food.tab.plan") },
-            { value: "recipes", label: t("food.tab.recipes") },
-            { value: "groceries", label: t("food.tab.groceries") },
-            { value: "foods", label: t("food.tab.foods") },
             { value: "log", label: t("food.tab.log") },
+            { value: "plan", label: t("food.tab.plan") },
+            { value: "groceries", label: t("food.tab.groceries") },
+            { value: "recipes", label: t("food.tab.recipes") },
+            { value: "foods", label: t("food.tab.foods") },
           ]}
         />
       </div>

@@ -150,5 +150,5 @@ test("Food is a nav tab and /food is an authenticated app route", () => {
   assert.match(source("src/components/AppNav.tsx"), /href: "\/food", label: "nav\.food"/);
   assert.match(source("src/proxy.ts"), /"\/food"/);
   assert.match(source("src/components/AppFrame.tsx"), /"\/food"/);
-  assert.match(source("src/app/globals.css"), /repeat\(var\(--nav-count, 6\)/);
+  assert.match(source("src/app/globals.css"), /repeat\(var\(--nav-count, 5\)/);
 });

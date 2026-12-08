@@ -42,14 +42,14 @@ test("Tranche 3 improves accessibility and RTL-safe styling", () => {
   assert.match(ui, /common\.completion/);
   assert.match(polish, /month-calendar-status[\s\S]*font-size: 11px/);
   assert.match(polish, /inset-inline-start: 3px/);
-  assert.match(globals, /--muted-soft: #5d6e64/);
+  assert.match(globals, /--muted-soft: #6b7080/);
 });
 
 test("Tranche 4 makes core life areas permanent and removes Feedback from primary nav", () => {
   const nav = source("src/components/AppNav.tsx");
   const settings = source("src/app/settings/SettingsClient.tsx");
 
-  assert.match(nav, /href: "\/health"/);
+  assert.match(nav, /match: \[[^\]]*"\/health"/);
   assert.match(nav, /href: "\/workouts"/);
   assert.doesNotMatch(nav, /href="\/feedback"/);
   assert.match(settings, /href="\/feedback"/);
